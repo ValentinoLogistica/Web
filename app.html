@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>App Reparto | Valentino Logística</title>
+    <style>
+        :root {
+            --azul-oscuro: #0F233C;
+            --azul-medio: #1E3A8A;
+            --amarillo: #FACC15;
+            --fondo: #F3F4F6;
+            --blanco: #FFFFFF;
+            --verde: #16A34A;
+            --rojo: #DC2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: var(--fondo); color: #1F2937; padding-bottom: 80px; }
+        
+        .app-header {
+            background: var(--azul-oscuro); color: var(--blanco); padding: 0.9rem 1rem;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 3px solid var(--amarillo); position: sticky; top: 0; z-index: 100;
+        }
+        .header-brand { display: flex; align-items: center; gap: 0.7rem; }
+        .header-brand img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--amarillo); object-fit: cover; }
+        .header-brand h1 { font-size: 1.05rem; letter-spacing: 0.5px; }
+        .header-brand span { color: var(--amarillo); }
+        .btn-salir { background: rgba(255,255,255,0.15); color: var(--blanco); border: none; padding: 0.4rem 0.7rem; border-radius: 6px; font-size: 0.8rem; }
+
+        #loginScreen { max-width: 400px; margin: 2.5rem auto; padding: 1.5rem; background: var(--blanco); border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        #loginScreen img { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--amarillo); margin-bottom: 1rem; object-fit: cover; }
+        .campo { margin-bottom: 1rem; text-align: left; }
+        label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.3rem; }
+        input, select { width: 100%; padding: 0.75rem; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.95rem; }
+        .btn-full { width: 100%; background: var(--azul-oscuro); color: var(--amarillo); font-weight: bold; border: none; padding: 0.9rem; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+
+        #appScreen { display: none; max-width: 700px; margin: 0 auto; padding: 1rem; }
+        .resumen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+        .stat-card { background: var(--blanco); padding: 0.7rem; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-top: 3px solid var(--azul-medio); }
+        .stat-card.amarillo { border-top-color: var(--amarillo); }
+        .stat-card.verde { border-top-color: var(--verde); }
+        .stat-num { font-size: 1.25rem; font-weight: bold; color: var(--azul-oscuro); }
+        .stat-lbl { font-size: 0.75rem; color: #6B7280; }
+
+        .controles { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .controles select { flex: 1; min-width: 135px; padding: 0.6rem; }
+        .btn-nuevo { background: var(--amarillo); color: var(--azul-oscuro); border: none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        #formCargaBox { display: none; background: var(--blanco); padding: 1.2rem; border-radius: 10px; border: 2px solid var(--azul-oscuro); margin-bottom: 1.2rem; }
+        .fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+
+        .envio-card {
+            background: var(--blanco); border-radius: 10px; padding: 1rem; margin-bottom: 0.9rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.07); border-left: 5px solid var(--azul-medio);
+        }
+        .envio-card.Pendiente { border-left-color: #F59E0B; }
+        .envio-card.Camino { border-left-color: #2563EB; }
+        .envio-card.Entregado { border-left-color: var(--verde); opacity: 0.85; }
+        
+        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .badge { padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .badge.Pendiente { background: #FEF3C7; color: #92400E; }
+        .badge.Camino { background: #DBEAFE; color: #1E40AF; }
+        .badge.Entregado { background: #DCFCE7; color: #166534; }
+
+        .card-dir { font-size: 1.05rem; font-weight: bold; color: var(--azul-oscuro); margin-bottom: 0.3rem; }
+        .card-info { font-size: 0.88rem; color: #4B5563; margin-bottom: 0.3rem; }
+        .card-acciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.8rem; }
+        .btn-act { padding: 0.6rem; border-radius: 6px; border: none; font-size: 0.82rem; font-weight: bold; text-align: center; text-decoration: none; cursor: pointer; }
+        .btn-maps { background: #E0E7FF; color: #1E3A8A; }
+        .btn-wa { background: #DCFCE7; color: #166534; }
+        .btn-lluvia { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; grid-column: span 2; }
+        .btn-estado { background: var(--azul-oscuro); color: var(--amarillo); grid-column: span 2; }
+        .btn-borrar { background: #FEE2E2; color: var(--rojo); font-size: 0.75rem; padding: 0.3rem 0.5rem; border: none; border-radius: 4px; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="header-brand">
+            <img src="logo.jpg" alt="Logo" onerror="this.style.display='none'">
+            <h1>VALENTINO <span>APP</span></h1>
+        </div>
+        <button id="btnSalir" class="btn-salir" style="display:none;" onclick="cerrarSesion()">Salir</button>
+    </div>
+
+    <div id="loginScreen">
+        <img src="logo.jpg" alt="Valentino Logística" onerror="this.style.display='none'">
+        <h2 style="color:#0F233C; margin-bottom:0.4rem;">Gestión de Repartos</h2>
+        <p style="font-size:0.85rem; color:#6B7280; margin-bottom:1.2rem;">Ingresa tu perfil para ver la hoja de ruta</p>
+        <div class="campo">
+            <label>Perfil de Usuario</label>
+            <select id="loginRol">
+                <option value="Admin">Administrador (Todas las zonas)</option>
+                <option value="Zona 1">Repartidor - Zona 1 (Local)</option>
+                <option value="Zona 2">Repartidor - Zona 2 (Corredor Norte)</option>
+                <option value="Zona 3">Repartidor - Zona 3 (Capital CABA)</option>
+                <option value="Zona 4">Repartidor - Zona 4 (Oeste / Pilar)</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>Clave de Acceso</label>
+            <input type="password" id="loginClave" placeholder="Ingresa clave (Ej. 1234)">
+        </div>
+        <button class="btn-full" onclick="iniciarSesion()">Ingresar a la App</button>
+    </div>
+
+    <div id="appScreen">
+        <div class="resumen-grid">
+            <div class="stat-card amarillo"><div class="stat-num" id="statPend">0</div><div class="stat-lbl">Pendientes</div></div>
+            <div class="stat-card verde"><div class="stat-num" id="statEnt">0</div><div class="stat-lbl">Entregados</div></div>
+            <div class="stat-card"><div class="stat-num" id="statCaja">$0</div><div class="stat-lbl">Total Día</div></div>
+        </div>
+
+        <div class="controles">
+            <select id="filtroZona" onchange="renderizarEnvios()">
+                <option value="TODAS">Todas las Zonas</option>
+                <option value="Zona 1">Zona 1 - Local</option>
+                <option value="Zona 2">Zona 2 - Corredor Norte</option>
+                <option value="Zona 3">Zona 3 - Capital CABA</option>
+                <option value="Zona 4">Zona 4 - Oeste / Pilar</option>
+            </select>
+            <select id="filtroEstado" onchange="renderizarEnvios()">
+                <option value="TODOS">Todos los Estados</option>
+                <option value="Pendiente">Pendientes</option>
+                <option value="Camino">En Camino</option>
+                <option value="Entregado">Entregados</option>
+            </select>
+            <button class="btn-nuevo" onclick="toggleForm()">+ Cargar Envío</button>
+        </div>
+        <div id="formCargaBox">
+            <h3 style="margin-bottom:0.8rem; color:#0F233C;">Nuevo Paquete en Ruta</h3>
+            <form onsubmit="guardarEnvio(event)">
+                <div class="fila-2">
+                    <div class="campo"><label>Cliente / Remitente *</label><input type="text" id="fRem" required placeholder="Ej. Tienda Norte"></div>
+                    <div class="campo"><label>Destinatario *</label><input type="text" id="fDest" required placeholder="Ej. Juan Pérez"></div>
+                </div>
+                <div class="fila-2">
+                    <div class="campo"><label>WhatsApp Destinatario *</label><input type="tel" id="fTel" required placeholder="Ej. 1122334455"></div>
+                    <div class="campo">
+                        <label>Zona *</label>
+                        <select id="fZona">
+                            <option value="Zona 1">Zona 1 - Local ($4.200)</option>
+                            <option value="Zona 2">Zona 2 - Corredor Norte ($5.500)</option>
+                            <option value="Zona 3">Zona 3 - Capital CABA ($6.200)</option>
+                            <option value="Zona 4">Zona 4 - Oeste / Pilar ($8.200)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="campo"><label>Dirección de Entrega (Calle, Altura, Localidad) *</label><input type="text" id="fDir" required placeholder="Ej. Av. Maipú 1331, San Isidro"></div>
+                <div class="fila-2">
+                    <div class="campo"><label>Tarifa ($) *</label><input type="number" id="fPrecio" required value="4200"></div>
+                    <div class="campo">
+                        <label>Cobro</label>
+                        <select id="fPago">
+                            <option value="Pago">Envío Pago</option>
+                            <option value="Cobrar en Destino">Cobrar en Destino</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fila-2">
+                    <button type="button" class="btn-act btn-borrar" style="padding:0.8rem; font-size:0.95rem; margin:0;" onclick="toggleForm()">Cancelar</button>
+                    <button type="submit" class="btn-full">Guardar en Ruta</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="listaEnvios"></div>
+    </div>
+
+    <script>
+        const CLAVE_APP = "1234";
+        let usuarioActual = localStorage.getItem("vlt_rol") || null;
+        let envios = JSON.parse(localStorage.getItem("vlt_envios")) || [
+            { id: "VLT-001", rem: "Tienda Ejemplo", dest: "Carlos Gómez", tel: "1127147864", zona: "Zona 1", dir: "Av. El Callao 1200, Grand Bourg", precio: 4200, pago: "Cobrar en Destino", estado: "Pendiente" }
+        ];
+
+        if (usuarioActual) mostrarApp();
+
+        function iniciarSesion() {
+            const rol = document.getElementById("loginRol").value;
+            const clave = document.getElementById("loginClave").value;
+            if (clave !== CLAVE_APP) { alert("Clave incorrecta (usa 1234)"); return; }
+            usuarioActual = rol;
+            localStorage.setItem("vlt_rol", rol);
+            mostrarApp();
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem("vlt_rol");
+            location.reload();
+        }
+
+        function mostrarApp() {
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("appScreen").style.display = "block";
+            document.getElementById("btnSalir").style.display = "block";
+            if (usuarioActual !== "Admin") {
+                const sel = document.getElementById("filtroZona");
+                sel.value = usuarioActual;
+                sel.disabled = true;
+            }
+            renderizarEnvios();
+        }
+
+        function toggleForm() {
+            const box = document.getElementById("formCargaBox");
+            box.style.display = box.style.display === "none" || box.style.display === "" ? "block" : "none";
+        }
+
+        function guardarEnvio(e) {
+            e.preventDefault();
+            const nuevo = {
+                id: "VLT-" + Math.floor(100 + Math.random() * 900),
+                rem: document.getElementById("fRem").value,
+                dest: document.getElementById("fDest").value,
+                tel: document.getElementById("fTel").value.replace(/\D/g, ''),
+                zona: document.getElementById("fZona").value,
+                dir: document.getElementById("fDir").value,
+                precio: Number(document.getElementById("fPrecio").value),
+                pago: document.getElementById("fPago").value,
+                estado: "Pendiente"
+            };
+            envios.unshift(nuevo);
+            localStorage.setItem("vlt_envios", JSON.stringify(envios));
+            e.target.reset();
+            toggleForm();
+            renderizarEnvios();
+        }
+
+        function cambiarEstado(id) {
+            envios = envios.map(item => {
+                if (item.id === id) {
+                    if (item.estado === "Pendiente") item.estado = "Camino";
+                    else if (item.estado === "Camino") item.estado = "Entregado";
+                    else item.estado = "Pendiente";
+                }
+                return item;
+            });
+            localStorage.setItem("vlt_envios", JSON.stringify(envios));
+            renderizarEnvios();
+        }
+
+        function eliminarEnvio(id) {
+            if (!confirm("¿Eliminar este paquete de la lista?")) return;
+            envios = envios.filter(item => item.id !== id);
+            localStorage.setItem("vlt_envios", JSON.stringify(envios));
+            renderizarEnvios();
+        }
+
+        function renderizarEnvios() {
+            const fZona = document.getElementById("filtroZona").value;
+            const fEstado = document.getElementById("filtroEstado").value;
+            const lista = document.getElementById("listaEnvios");
+            lista.innerHTML = "";
+
+            let pend = 0, ent = 0, caja = 0;
+
+            envios.forEach(item => {
+                if (fZona !== "TODAS" && item.zona !== fZona) return;
+                if (item.estado === "Pendiente" || item.estado === "Camino") pend++;
+                if (item.estado === "Entregado") { ent++; caja += item.precio; }
+                if (fEstado !== "TODOS" && item.estado !== fEstado) return;
+
+                const mapsUrl = `https://google.com/maps/search/?api=1&query=${encodeURIComponent(item.dir)}`;
+                const waMsg = encodeURIComponent(`Hola ${item.dest}, te escribimos de Valentino Logistica. Tu pedido (${item.id}) de ${item.rem} esta ${item.estado === 'Entregado' ? 'ENTREGADO' : 'EN CAMINO'}.`);
+                const waUrl = `https://wa.me/549${item.tel}?text=${waMsg}`;
+                
+                const lluviaMsg = encodeURIComponent(`Hola ${item.dest}, te escribimos de Valentino Logistica. Debido a las condiciones climaticas (lluvia), tu envio (${item.id}) puede presentar una leve demora por seguridad vial. Te avisamos apenas estemos llegando. Gracias por tu paciencia!`);
+                const lluviaUrl = `https://wa.me/549${item.tel}?text=${lluviaMsg}`;
+
+                const btnTexto = item.estado === "Pendiente" ? "Iniciar Viaje (En Camino)" : (item.estado === "Camino" ? "Marcar como ENTREGADO" : "Reabrir Pedido");
+
+                lista.innerHTML += `
+                    <div class="envio-card ${item.estado}">
+                        <div class="card-top">
+                            <span style="font-weight:bold; font-size:0.85rem; color:#6B7280;">${item.id} • ${item.zona}</span>
+                            <div>
+                                <span class="badge ${item.estado}">${item.estado}</span>
+                                ${usuarioActual === "Admin" ? `<button class="btn-borrar" onclick="eliminarEnvio('${item.id}')">X</button>` : ""}
+                            </div>
+                        </div>
+                        <div class="card-dir">${item.dir}</div>
+                        <div class="card-info"><strong>Recibe:</strong> ${item.dest} | <strong>Envía:</strong> ${item.rem}</div>
+                        <div class="card-info"><strong>Tarifa:</strong> $${item.precio} (${item.pago})</div>
+                        <div class="card-acciones">
+                            <a href="${mapsUrl}" target="_blank" class="btn-act btn-maps">Abrir GPS Maps</a>
+                            <a href="${waUrl}" target="_blank" class="btn-act btn-wa">Avisar WhatsApp</a>
+                            <a href="${lluviaUrl}" target="_blank" class="btn-act btn-lluvia">Aviso Demora por Lluvia</a>
+                            <button class="btn-act btn-estado" onclick="cambiarEstado('${item.id}')">${btnTexto}</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("statPend").innerText = pend;
+            document.getElementById("statEnt").innerText = ent;
+            document.getElementById("statCaja").innerText = "$" + caja;
+        }
+    </script>
+</body>
+</html>
